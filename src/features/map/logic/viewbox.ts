@@ -32,9 +32,23 @@ export function union(boxes: Box[]): Box {
 
 export function viewBoxFor(sgg: { code: string; path: string }[], sggCode: string): string {
   const seoul = sggCode.startsWith('11');
-  const filtered = seoul ? sgg.filter((s) => s.code.startsWith('11')) : sgg;
-  const scope = filtered.length > 0 ? filtered : sgg;
-  const b = union(scope.map((s) => pathBox(s.path)));
+  const seoulScope = sgg.filter((s) => s.code.startsWith('11'));
+  const target = sgg.find((s) => s.code === sggCode);
+
+  // 서울은 서울 전체, 그 밖은 해당 시군구를 가운데 두고 주변이 보이도록 확대한다
+  // (수도권 전체를 보여주면 경기·인천 시군구가 점처럼 작아진다)
+  if (!seoul && target && seoulScope.length > 0) {
+    const t = pathBox(target.path);
+    const s = union(seoulScope.map((x) => pathBox(x.path)));
+    const w = Math.max(s.w * 1.5, t.w * 2.2, (t.h * 2.2 * 4) / 3);
+    const h = (w * 3) / 4;
+    const cx = t.x + t.w / 2;
+    const cy = t.y + t.h / 2;
+    return `${cx - w / 2} ${cy - h / 2} ${w} ${h}`;
+  }
+
+  const scope = seoul && seoulScope.length > 0 ? seoulScope : sgg;
+  const b = union(scope.map((x) => pathBox(x.path)));
   const pad = seoul ? 0.1 : 0.05;
   const w = Math.max(b.w, (b.h * 4) / 3);
   const h = (w * 3) / 4;

@@ -152,7 +152,7 @@ export async function generateOgImages(): Promise<string[]> {
   ];
 
   const fontDataUrl = toDataUrl(
-    'node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2',
+    'public/fonts/pretendard/PretendardVariable.woff2',
     'font/woff2',
   );
   const bgDataUrl = toDataUrl('public/images/og-base.svg', 'image/svg+xml');

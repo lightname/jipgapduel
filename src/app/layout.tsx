@@ -5,13 +5,12 @@ import type { ReactNode } from 'react';
 import { site } from '@config';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
-import { loadStats } from '@/lib/stats';
 import { isGuideLinkable } from '@/lib/content/load';
 import { adsScriptEnabled } from '@/lib/ads';
 import './globals.css';
 
 const pretendard = localFont({
-  src: '../../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2',
+  src: '../../public/fonts/pretendard/PretendardVariable.woff2',
   weight: '100 900',
   display: 'swap',
   variable: '--font-pretendard',
@@ -44,7 +43,6 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const stats = loadStats();
   const showDataSource = isGuideLinkable('data-source');
   const showMedianPrice = isGuideLinkable('median-price');
   const ga4Enabled = process.env.NODE_ENV === 'production' && site.ga4Id.trim() !== '';
@@ -80,7 +78,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Header />
         <main className="flex-1">{children}</main>
         <Footer
-          generatedAt={stats?.generatedAt}
           showDataSource={showDataSource}
           showMedianPrice={showMedianPrice}
         />

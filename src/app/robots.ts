@@ -9,7 +9,6 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: '/data/',
       },
     ],
     sitemap: `${site.SITE_URL}/sitemap.xml`,

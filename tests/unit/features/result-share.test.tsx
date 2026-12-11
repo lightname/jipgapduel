@@ -29,7 +29,7 @@ describe('ResultView and ShareBlock (T-10, S-05)', () => {
     expect(getByText('내일 0시에 새 10문제')).toBeTruthy();
     expect(getByText('결과 공유하기')).toBeTruthy();
     expect(getByText('무한 모드로 더 풀기')).toBeTruthy();
-    expect(getByText('조건별 중간 가격 보기')).toBeTruthy();
+    expect(getByText('시군구별 중위가격 보기')).toBeTruthy();
   });
 
   it('renders infinite result with new best badge and 31-answer overflow (+1)', () => {

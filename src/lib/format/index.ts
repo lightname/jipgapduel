@@ -12,8 +12,17 @@ export function diffPct(a: number, b: number): number {
   return (Math.max(a, b) - Math.min(a, b)) / Math.min(a, b);
 }
 
-export function formatDiff(a: number, b: number): string {
-  return `+${formatPrice(Math.abs(a - b))} (${(diffPct(a, b) * 100).toFixed(1)}%)`;
+// 싼 쪽 대비 차이. 두 배 이상이면 배수로, 아니면 퍼센트로
+export function formatRatio(a: number, b: number): string {
+  const pct = diffPct(a, b);
+  return pct >= 1
+    ? `약 ${(Math.max(a, b) / Math.min(a, b)).toFixed(1)}배`
+    : `${(pct * 100).toFixed(1)}%`;
+}
+
+// 전용면적 3.3㎡(1평)당 가격, 만원 단위 반올림
+export function pricePerPyeong(manwon: number, areaM2: number): number {
+  return Math.round((manwon * 3.3058) / areaM2);
 }
 
 export function formatArea(m2: number): string {

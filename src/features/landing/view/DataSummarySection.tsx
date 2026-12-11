@@ -20,16 +20,16 @@ export function DataSummarySection({ stats, dataSourceLinkable }: DataSummarySec
       }),
     },
     {
+      label: t('s01.data.analyzedLabel'),
+      value: t('s01.data.tradesValue', { count: formatCount(stats.overall.count) }),
+    },
+    {
       label: t('s01.data.tradesLabel'),
       value: t('s01.data.tradesValue', { count: formatCount(stats.counts.poolTrades) }),
     },
     {
       label: t('s01.data.regionLabel'),
       value: t('s01.data.regionValue', { count: stats.sggCount }),
-    },
-    {
-      label: t('s01.data.updatedLabel'),
-      value: stats.generatedAt.slice(0, 10),
     },
   ];
 
@@ -57,7 +57,6 @@ export function DataSummarySection({ stats, dataSourceLinkable }: DataSummarySec
       <div className="mt-[var(--space-6)]">
         <DataSource
           variant="landing"
-          generatedAt={stats.generatedAt}
           linkable={dataSourceLinkable}
           from="S-01"
         />

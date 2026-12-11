@@ -1,12 +1,12 @@
 export const site = {
   name: '집값대결',
-  SITE_URL: 'https://price-duel.pages.dev',
-  indexLevel: 1 as 1 | 2 | 3 | 4,
+  SITE_URL: 'https://jipgapduel.braindak.com',
+  indexLevel: 2 as 1 | 2 | 3 | 4,
   launchDate: '2026-12-01',
-  ga4Id: '',
+  ga4Id: 'G-90BDDWCPB6',
   searchConsoleVerification: '',
   naverSiteVerification: '',
-  contactEmail: '',
+  contactEmail: 'kdevwork2025@gmail.com',
   privacyEffectiveDate: '2026-12-01',
   ads: {
     enabled: false,

@@ -1,10 +1,19 @@
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { secrets } from '../../config';
+import { getVworldKey } from './keys';
 import { project } from '../../src/features/map/logic/projection';
-import { formatSggDisplayName } from './lawd-codes';
+import {
+  BASE_LAWD_CODES,
+  DERIVED_BOUNDARIES,
+  RETIRED_LAWD_CODES,
+  SPLIT_LNG,
+  formatSggDisplayName,
+  getLawdEntry,
+} from './lawd-codes';
 
 const VWORLD_DATA_URL = 'https://api.vworld.kr/req/data';
+const KOSTAT_GEOJSON_URL =
+  'https://raw.githubusercontent.com/southkorea/southkorea-maps/master/kostat/2018/json/skorea-municipalities-2018-geo.json';
 const CACHE_TTL_MS = 30 * 86400 * 1000;
 
 export type Ring = [number, number][];
@@ -116,6 +125,65 @@ function parseFeature(f: RawVworldFeature): BoundaryFeature | null {
   };
 }
 
+async function fetchBoundariesFromKostat(f: typeof fetch): Promise<BoundaryResult> {
+  let res: Response;
+  try {
+    res = await f(KOSTAT_GEOJSON_URL);
+  } catch (e) {
+    return { ok: false, error: { code: 'BOUNDARY_FAILED', message: String(e) } };
+  }
+  if (!res.ok) {
+    return { ok: false, error: { code: 'BOUNDARY_FAILED', message: `KOSTAT HTTP ${res.status}` } };
+  }
+
+  type KostatFeature = {
+    properties?: { code?: string; name?: string };
+    geometry?: { type?: string; coordinates?: unknown };
+  };
+  const json = (await res.json()) as { features?: KostatFeature[] };
+  const features = json.features ?? [];
+
+  const sidoMap: Record<string, string> = { '11': '11', '23': '28', '31': '41' };
+  const normName = (s: string) => s.replace(/\s+/g, '');
+  const lawdByKey = new Map<string, { code: string; name: string }>();
+  for (const entry of BASE_LAWD_CODES) {
+    const key = `${entry.code.slice(0, 2)}:${normName(entry.name)}`;
+    if (!lawdByKey.has(key)) lawdByKey.set(key, { code: entry.code, name: entry.name });
+  }
+
+  const all: BoundaryFeature[] = [];
+  for (const feat of features) {
+    const kCode = (feat.properties?.code ?? '').trim();
+    const kNameRaw = (feat.properties?.name ?? '').trim();
+    const sido = sidoMap[kCode.slice(0, 2)];
+    if (!sido || !kNameRaw || !feat.geometry?.coordinates) continue;
+
+    const kName = sido === '28' && kNameRaw === '남구' ? '미추홀구' : kNameRaw;
+    const matched = lawdByKey.get(`${sido}:${normName(kName)}`);
+    if (!matched) continue;
+
+    const polygons: Ring[][] =
+      feat.geometry.type === 'Polygon'
+        ? [feat.geometry.coordinates as Ring[]]
+        : (feat.geometry.coordinates as Ring[][]);
+    const rings = polygons.map((p) => p[0]).filter((r): r is Ring => Array.isArray(r) && r.length > 0);
+    all.push({
+      code: matched.code,
+      sigKorNm: matched.name,
+      name: formatSggDisplayName(matched.code, matched.name),
+      rings,
+      centroid: calcCentroid(rings),
+      path: toPath(polygons),
+    });
+  }
+
+  if (all.length === 0) {
+    return { ok: false, error: { code: 'BOUNDARY_FAILED', message: 'KOSTAT matched 0 features' } };
+  }
+  all.sort((a, b) => a.code.localeCompare(b.code));
+  return { ok: true, data: all };
+}
+
 export async function fetchBoundaries(
   f: typeof fetch = fetch,
   cacheFile = 'data/cache/sgg-boundary.json',
@@ -123,6 +191,15 @@ export async function fetchBoundaries(
   if (existsSync(cacheFile) && Date.now() - statSync(cacheFile).mtimeMs < CACHE_TTL_MS) {
     const cached = JSON.parse(readFileSync(cacheFile, 'utf8')) as BoundaryFeature[];
     return { ok: true, data: cached };
+  }
+
+  const vworldKey = getVworldKey();
+  if (f === fetch && !vworldKey) {
+    const kostat = await fetchBoundariesFromKostat(f);
+    if (!kostat.ok) return kostat;
+    mkdirSync(dirname(cacheFile), { recursive: true });
+    writeFileSync(cacheFile, JSON.stringify(kostat.data));
+    return kostat;
   }
 
   const all: BoundaryFeature[] = [];
@@ -137,7 +214,7 @@ export async function fetchBoundaries(
       size: '1000',
       page: '1',
       format: 'json',
-      key: secrets.vworldKey,
+      key: vworldKey,
     });
     let res: Response;
     try {
@@ -168,6 +245,41 @@ export async function fetchBoundaries(
   mkdirSync(dirname(cacheFile), { recursive: true });
   writeFileSync(cacheFile, JSON.stringify(all));
   return { ok: true, data: all };
+}
+
+// 현재 행정구역 경계가 빠진 경우(KOSTAT 2018 폴백) 옛 경계로 새 시군구를 만들고 폐지 코드는 뺀다.
+// 이미 현재 코드 경계가 있으면(VWorld) 그대로 둔다.
+export function applyRegionChanges(boundaries: BoundaryFeature[]): BoundaryFeature[] {
+  const byCode = new Map(boundaries.map((b) => [b.code, b]));
+  const derived: BoundaryFeature[] = [];
+  for (const [code, rule] of Object.entries(DERIVED_BOUNDARIES)) {
+    if (byCode.has(code)) continue;
+    const rings: Ring[] = [];
+    for (const src of rule.from) {
+      const b = byCode.get(src.code);
+      if (!b) continue;
+      for (const ring of b.rings) {
+        if (src.split) {
+          const lng = ring.reduce((sum, [x]) => sum + x, 0) / ring.length;
+          if (src.split === 'west' ? lng >= SPLIT_LNG : lng < SPLIT_LNG) continue;
+        }
+        rings.push(ring);
+      }
+    }
+    if (rings.length === 0) continue;
+    const name = getLawdEntry(code)?.name ?? code;
+    derived.push({
+      code,
+      sigKorNm: name,
+      name: formatSggDisplayName(code, name),
+      rings,
+      centroid: calcCentroid(rings),
+      path: toPath(rings.map((r) => [r])),
+    });
+  }
+  return [...boundaries.filter((b) => !RETIRED_LAWD_CODES.has(b.code)), ...derived].sort((a, b) =>
+    a.code.localeCompare(b.code),
+  );
 }
 
 export function findContainingSgg(

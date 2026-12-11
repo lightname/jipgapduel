@@ -54,6 +54,10 @@ export const BASE_LAWD_CODES: readonly LawdCodeEntry[] = [
   { code: '28237', sido: '인천', name: '부평구' },
   { code: '28245', sido: '인천', name: '계양구' },
   { code: '28260', sido: '인천', name: '서구' },
+  { code: '28125', sido: '인천', name: '제물포구' },
+  { code: '28155', sido: '인천', name: '영종구' },
+  { code: '28275', sido: '인천', name: '서해구' },
+  { code: '28290', sido: '인천', name: '검단구' },
   { code: '28710', sido: '인천', name: '강화군' },
   { code: '28720', sido: '인천', name: '옹진군' },
   // 경기
@@ -95,6 +99,10 @@ export const BASE_LAWD_CODES: readonly LawdCodeEntry[] = [
   { code: '41550', sido: '경기', name: '안성시' },
   { code: '41570', sido: '경기', name: '김포시' },
   { code: '41590', sido: '경기', name: '화성시' },
+  { code: '41591', sido: '경기', name: '화성시 만세구' },
+  { code: '41593', sido: '경기', name: '화성시 효행구' },
+  { code: '41595', sido: '경기', name: '화성시 병점구' },
+  { code: '41597', sido: '경기', name: '화성시 동탄구' },
   { code: '41610', sido: '경기', name: '광주시' },
   { code: '41630', sido: '경기', name: '양주시' },
   { code: '41650', sido: '경기', name: '포천시' },
@@ -103,6 +111,35 @@ export const BASE_LAWD_CODES: readonly LawdCodeEntry[] = [
   { code: '41820', sido: '경기', name: '가평군' },
   { code: '41830', sido: '경기', name: '양평군' },
 ];
+
+// 폐지된 코드. 과거 거래(이상치 비교용) 수집에만 쓰고 화면·통계 시군구로는 쓰지 않는다.
+// 41190 부천시(2024-01 일반구 부활), 41590 화성시(2026-02 일반구 설치),
+// 28110 중구·28140 동구·28260 서구(2026-07 인천 행정체제 개편)
+export const RETIRED_LAWD_CODES: ReadonlySet<string> = new Set([
+  '28110',
+  '28140',
+  '28260',
+  '41190',
+  '41590',
+]);
+
+// 현재 시군구 경계가 없을 때(KOSTAT 2018 폴백) 옛 경계로 대신 그릴 범위.
+// split: 옛 경계 폴리곤 중심 경도 기준으로 서쪽(west)·동쪽(east)만 쓴다(인천 중구 영종도 분리).
+export type DerivedBoundary = { from: { code: string; split?: 'west' | 'east' }[] };
+export const SPLIT_LNG = 126.58;
+export const DERIVED_BOUNDARIES: Record<string, DerivedBoundary> = {
+  '28125': { from: [{ code: '28110', split: 'east' }, { code: '28140' }] },
+  '28155': { from: [{ code: '28110', split: 'west' }] },
+  '28275': { from: [{ code: '28260' }] },
+  '28290': { from: [{ code: '28260' }] },
+  '41192': { from: [{ code: '41190' }] },
+  '41194': { from: [{ code: '41190' }] },
+  '41196': { from: [{ code: '41190' }] },
+  '41591': { from: [{ code: '41590' }] },
+  '41593': { from: [{ code: '41590' }] },
+  '41595': { from: [{ code: '41590' }] },
+  '41597': { from: [{ code: '41590' }] },
+};
 
 const LAWD_MAP = new Map(BASE_LAWD_CODES.map((entry) => [entry.code, entry]));
 
@@ -115,4 +152,41 @@ export function formatSggDisplayName(code: string, sigKorNm?: string): string {
   if (sigKorNm) return `${shortSido} ${sigKorNm}`.trim();
   const base = LAWD_MAP.get(code);
   return base ? `${base.sido} ${base.name}` : code;
+}
+
+type CodedTrade = { complexId: string; lawdCode: string; umdName: string; dealDate: string };
+
+// 단지(aptSeq)별 현재 시군구 코드. 행정구역 개편 뒤에도 aptSeq는 그대로라
+// 1) 그 단지의 가장 최근 현행 코드 거래 → 2) 같은 옛 코드·법정동에서 관측된 현행 코드가 하나뿐이면 그 코드
+// → 3) 둘 다 없으면 null(출제·통계 제외, 이상치 비교에는 계속 쓰임)
+export function resolveCurrentCodes(trades: CodedTrade[]): Map<string, string | null> {
+  const latest = new Map<string, { code: string; date: string }>();
+  for (const t of trades) {
+    if (RETIRED_LAWD_CODES.has(t.lawdCode)) continue;
+    const cur = latest.get(t.complexId);
+    if (!cur || t.dealDate > cur.date) latest.set(t.complexId, { code: t.lawdCode, date: t.dealDate });
+  }
+
+  const byUmd = new Map<string, Set<string>>();
+  for (const t of trades) {
+    const cur = latest.get(t.complexId);
+    if (!cur) continue;
+    const key = `${t.complexId.split('-')[0]}|${t.umdName}`;
+    const set = byUmd.get(key) ?? new Set<string>();
+    set.add(cur.code);
+    byUmd.set(key, set);
+  }
+
+  const out = new Map<string, string | null>();
+  for (const t of trades) {
+    if (out.has(t.complexId)) continue;
+    const cur = latest.get(t.complexId);
+    if (cur) {
+      out.set(t.complexId, cur.code);
+      continue;
+    }
+    const cands = byUmd.get(`${t.complexId.split('-')[0]}|${t.umdName}`);
+    out.set(t.complexId, cands && cands.size === 1 ? [...cands][0] : null);
+  }
+  return out;
 }

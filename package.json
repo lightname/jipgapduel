@@ -17,6 +17,7 @@
     "preview": "wrangler pages dev out --port 8788",
     "verify": "npm run typecheck && npm run lint && npm test && npm run build",
     "update": "tsx scripts/data/run-update.ts",
+    "migrate": "tsx scripts/data/migrate.ts",
     "data:sample": "tsx scripts/data/run-update.ts --sample",
     "gen:placeholders": "tsx scripts/gen-placeholders.ts",
     "gen:og": "tsx scripts/gen-og.ts && tsx scripts/gen-icons.ts"

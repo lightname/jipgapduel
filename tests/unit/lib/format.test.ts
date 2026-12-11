@@ -4,7 +4,8 @@ import {
   formatArea,
   formatCount,
   formatDateKo,
-  formatDiff,
+  formatRatio,
+  pricePerPyeong,
   formatDotDate,
   formatPrice,
   formatYm,
@@ -24,7 +25,9 @@ describe('format helpers', () => {
 
   it('computes diff percentage and formatted diff', () => {
     expect(diffPct(123500, 145000)).toBeCloseTo(21500 / 123500, 5);
-    expect(formatDiff(123500, 145000)).toBe('+2억 1,500만원 (17.4%)');
+    expect(formatRatio(123500, 145000)).toBe('17.4%');
+    expect(formatRatio(84900, 263000)).toBe('약 3.1배');
+    expect(pricePerPyeong(100000, 84)).toBe(3935);
   });
 
   it('formats dates and counts', () => {

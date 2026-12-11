@@ -6,12 +6,11 @@ import { t } from '@/lib/i18n/t';
 import { track } from '@/lib/analytics/track';
 
 export type FooterProps = {
-  generatedAt?: string | null;
   showDataSource: boolean;
   showMedianPrice: boolean;
 };
 
-export function Footer({ generatedAt, showDataSource, showMedianPrice }: FooterProps) {
+export function Footer({ showDataSource, showMedianPrice }: FooterProps) {
   const links: Array<{ href: string; label: string; to: string }> = [
     { href: '/', label: t('common.footer.home'), to: 'S-01' },
     { href: '/daily', label: t('common.footer.daily'), to: 'S-02' },
@@ -37,7 +36,7 @@ export function Footer({ generatedAt, showDataSource, showMedianPrice }: FooterP
   return (
     <footer className="border-t border-border bg-bg py-[var(--space-10)]">
       <div className="mx-auto flex max-w-[1120px] flex-col gap-[var(--space-4)] px-5 md:px-8">
-        <DataSource variant="footer" generatedAt={generatedAt} linkable={false} />
+        <DataSource variant="footer" linkable={false} />
         <nav aria-label={t('common.brand.name')} className="flex flex-wrap items-center gap-x-[var(--space-4)] gap-y-[var(--space-1)]">
           {links.map((item) => (
             <Link

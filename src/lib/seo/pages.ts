@@ -12,7 +12,8 @@ export function allPages(): PageEntry[] {
     { path: '/infinite', page: { kind: 'game' }, lastModified: gen },
     ...listGuides().map((g) => ({
       path: `/guide/${g.slug}`,
-      lastModified: g.updatedAt,
+      // 가이드 표는 데이터 갱신 때 함께 바뀌므로 글 수정일과 데이터 생성일 중 늦은 값
+      lastModified: g.updatedAt > gen.slice(0, 10) ? g.updatedAt : gen,
       page: { kind: 'guide' as const, reviewed: g.reviewed, hasBody: g.hasBody },
     })),
     { path: '/privacy', page: { kind: 'legal' }, lastModified: gen },

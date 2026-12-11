@@ -69,8 +69,11 @@ export function QuestionCard({
 
       <div className="flex flex-col gap-[var(--space-2)]">
         <div className="pr-10">
-          <h3 className="type-h4 line-clamp-2 text-text">{complex.name}</h3>
-          <p className="type-small mt-[var(--space-1)] text-text-muted">{region}</p>
+          {/* 두 카드의 정보 줄·미니맵 위치가 어긋나지 않도록 이름·지역을 각각 두 줄 높이로 고정 */}
+          <h3 className="type-h4 line-clamp-2 min-h-[2lh] wrap-anywhere text-text">{complex.name}</h3>
+          <p className="type-small mt-[var(--space-1)] line-clamp-2 min-h-[2lh] text-text-muted">
+            {region}
+          </p>
         </div>
 
         <ul className="type-card-info flex flex-col text-text">

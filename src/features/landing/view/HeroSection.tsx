@@ -1,9 +1,10 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { LinkButton } from '@/components/Button';
 import { Img } from '@/components/Img';
 import { kstDate } from '@/features/game';
+import { QuickShareButton } from '@/features/share';
 import { track } from '@/lib/analytics/track';
 import { t } from '@/lib/i18n/t';
 import { storage } from '@/lib/storage';
@@ -16,7 +17,8 @@ function getTodayDoneScore(): number | null {
   return rec.answers.filter(Boolean).length;
 }
 
-export function HeroSection() {
+// children(맛보기 문제)가 있으면 그림 자리에 넣고, 카드 두 장이 들어갈 폭을 위해 태블릿까지는 세로로 쌓는다
+export function HeroSection({ children }: { children?: ReactNode }) {
   const doneScore = useSyncExternalStore(emptySubscribe, getTodayDoneScore, () => null);
 
   const badge =
@@ -28,8 +30,12 @@ export function HeroSection() {
 
   return (
     <section className="mx-auto w-full max-w-[1120px] px-5 pt-[var(--space-8)] md:px-8 md:pt-[var(--space-12)] xl:pt-[var(--space-20)]">
-      <div className="grid grid-cols-1 items-center gap-[var(--space-8)] md:grid-cols-8 xl:grid-cols-12">
-        <div className="md:col-span-5 xl:col-span-6">
+      <div
+        className={`grid grid-cols-1 items-center gap-[var(--space-8)] xl:grid-cols-12 ${
+          children ? '' : 'md:grid-cols-8'
+        }`}
+      >
+        <div className={children ? 'xl:col-span-5' : 'md:col-span-5 xl:col-span-6'}>
           <h1 className="type-h1 text-text">{t('s01.hero.title')}</h1>
           <p className="type-body mt-[var(--space-3)] text-text-muted">{t('s01.hero.sub')}</p>
           <p className="type-small mt-[var(--space-4)] text-text">{t('s01.hero.message')}</p>
@@ -73,16 +79,28 @@ export function HeroSection() {
             <p className="type-small mt-[var(--space-3)] text-text-muted">
               {t('s01.hero.noSignup')}
             </p>
+            <div className="mt-[var(--space-2)]">
+              <QuickShareButton
+                label={t('s01.hero.share')}
+                title={t('meta.s01.title')}
+                text={t('s01.hero.sub')}
+                path="/"
+              />
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-center md:col-span-3 xl:col-span-6">
-          <Img
-            id="IMG-03"
-            priority
-            className="h-auto max-h-[220px] w-full object-contain md:max-h-none md:max-w-[560px]"
-          />
-        </div>
+        {children ? (
+          <div className="w-full max-w-[640px] xl:col-span-7">{children}</div>
+        ) : (
+          <div className="flex items-center justify-center md:col-span-3 xl:col-span-6">
+            <Img
+              id="IMG-03"
+              priority
+              className="h-auto max-h-[220px] w-full object-contain [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_75%)] md:max-h-none md:max-w-[560px]"
+            />
+          </div>
+        )}
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 import { XMLParser } from 'fast-xml-parser';
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { secrets } from '../../config';
+import { getDataGoKrKey } from './keys';
 import type { MonthTarget } from './months';
 
 const API_URL = 'https://apis.data.go.kr/1613000/RTMSDataSvcAptTradeDev/getRTMSDataSvcAptTradeDev';
@@ -28,7 +28,7 @@ async function fetchPage(
   });
   let res: Response;
   try {
-    res = await f(`${API_URL}?serviceKey=${secrets.dataGoKrKey}&${q}`);
+    res = await f(`${API_URL}?serviceKey=${getDataGoKrKey()}&${q}`);
   } catch (e) {
     return {
       ok: false,
@@ -126,4 +126,88 @@ export async function collectAll(
     }
   }
   return { ok: true, data: all };
+}
+
+export type IncrementalCollectStats = {
+  items: RawTradeItem[];
+  fetchedTargets: number;
+  skippedTargets: number;
+  remainingTargets: number;
+};
+
+export function loadAllRawFromDisk(baseDir = 'data/raw'): RawTradeItem[] {
+  if (!existsSync(baseDir)) return [];
+  const all: RawTradeItem[] = [];
+  for (const lawd of readdirSync(baseDir).sort()) {
+    const dir = join(baseDir, lawd);
+    let files: string[];
+    try {
+      files = readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
+    } catch {
+      continue;
+    }
+    for (const name of files) {
+      const parsed = JSON.parse(readFileSync(join(dir, name), 'utf8')) as RawTradeItem[];
+      if (Array.isArray(parsed)) all.push(...parsed);
+    }
+  }
+  return all;
+}
+
+export async function collectIncremental(
+  codes: string[],
+  months: MonthTarget[],
+  opts: {
+    limit?: number;
+    refreshRecent?: boolean;
+    f?: typeof fetch;
+    baseDir?: string;
+  } = {},
+): Promise<CollectResult<IncrementalCollectStats>> {
+  const limit = opts.limit ?? 30;
+  const refreshRecent = opts.refreshRecent ?? false;
+  const f = opts.f ?? fetch;
+  const baseDir = opts.baseDir ?? 'data/raw';
+
+  const pending: Array<{ lawd: string; ym: string; recent: boolean }> = [];
+  let skippedTargets = 0;
+
+  for (const { ym, recent } of months) {
+    for (const lawd of codes) {
+      const file = join(baseDir, lawd, `${ym}.json`);
+      const alreadyExists = existsSync(file);
+      if (alreadyExists && !(refreshRecent && recent)) {
+        skippedTargets += 1;
+        continue;
+      }
+      pending.push({ lawd, ym, recent });
+    }
+  }
+
+  const batch = limit > 0 ? pending.slice(0, limit) : pending;
+  let fetchedTargets = 0;
+
+  for (const target of batch) {
+    const r = await collectMonth(
+      target.lawd,
+      target.ym,
+      refreshRecent && target.recent,
+      f,
+      baseDir,
+    );
+    if (!r.ok) return r;
+    fetchedTargets += 1;
+    console.log(`[collect] NEW ${target.lawd} ${target.ym} ${r.data.length}건 (${fetchedTargets}/${batch.length})`);
+  }
+
+  const items = loadAllRawFromDisk(baseDir);
+  return {
+    ok: true,
+    data: {
+      items,
+      fetchedTargets,
+      skippedTargets,
+      remainingTargets: Math.max(0, pending.length - batch.length),
+    },
+  };
 }

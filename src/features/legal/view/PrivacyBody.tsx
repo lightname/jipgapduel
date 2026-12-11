@@ -5,12 +5,14 @@ import { t } from '@/lib/i18n/t';
 export type PrivacyBodyProps = {
   effectiveDate?: string;
   adsEnabled?: boolean;
+  analyticsEnabled?: boolean;
   contactEmail?: string;
 };
 
 export function PrivacyBody({
   effectiveDate = site.privacyEffectiveDate,
   adsEnabled = site.ads.enabled,
+  analyticsEnabled = site.ga4Id.trim() !== '',
   contactEmail = site.contactEmail,
 }: PrivacyBodyProps) {
   const email = contactEmail.trim();
@@ -39,10 +41,12 @@ export function PrivacyBody({
           <p>{t('s07.storageBody')}</p>
         </section>
 
-        <section>
-          <h2>{t('s07.analyticsTitle')}</h2>
-          <p>{t('s07.analyticsBody')}</p>
-        </section>
+        {analyticsEnabled ? (
+          <section>
+            <h2>{t('s07.analyticsTitle')}</h2>
+            <p>{t('s07.analyticsBody')}</p>
+          </section>
+        ) : null}
 
         {adsEnabled ? (
           <section>

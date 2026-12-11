@@ -7,3 +7,4 @@ export {
   type ShareOutcome,
 } from './logic/do-share';
 export { ShareBlock, type ShareBlockProps } from './view/ShareBlock';
+export { QuickShareButton, type QuickShareButtonProps } from './view/QuickShareButton';

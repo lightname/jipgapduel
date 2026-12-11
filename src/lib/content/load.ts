@@ -15,7 +15,7 @@ const DIR = join(process.cwd(), 'content/ko/guide');
 const TOKEN_LINE = /^\{\{(table|meta|cta):[A-Za-z]+\}\}$/;
 
 export function parseGuide(slug: string, raw: string): Guide {
-  const m = raw.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  const m = raw.replaceAll('\r\n', '\n').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!m) throw new Error(`frontmatter missing: ${slug}`);
   const meta = Object.fromEntries(
     m[1].split('\n').map((l) => {

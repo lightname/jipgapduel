@@ -8,11 +8,19 @@ export type DataTableProps = {
   stats: Stats;
 };
 
+// sub는 같은 칸 아래 작은 글씨(예: 3.3㎡당 가격). 열을 늘리지 않아 모바일 폭에 맞는다
+type Cell = string | { main: string; sub: string };
+
 type TableModel = {
   headers: string[];
   numericCols: boolean[];
-  rows: string[][];
+  rows: Cell[][];
 };
+
+const priceCell = (median: number, ppMedian: number): Cell => ({
+  main: formatPrice(median),
+  sub: t('table.median.ppSub', { pp: formatPrice(ppMedian) }),
+});
 
 function buildTable(name: TableTokenName, stats: Stats): TableModel {
   if (name === 'filterFunnel') {
@@ -22,13 +30,17 @@ function buildTable(name: TableTokenName, stats: Stats): TableModel {
       { key: 'afterDirect', label: t('table.funnel.afterDirect') },
       { key: 'afterNonIndividual', label: t('table.funnel.afterNonIndividual') },
       { key: 'afterLeasehold', label: t('table.funnel.afterLeasehold') },
+      { key: 'afterInsufficient', label: t('table.funnel.afterInsufficient') },
       { key: 'afterOutlier', label: t('table.funnel.afterOutlier') },
       { key: 'poolTrades', label: t('table.funnel.poolTrades') },
     ];
+    // 출제 풀은 제외가 아니라 필터 통과 거래 중 골라 쓴 것이라 제외 열을 비운다
     const rows = steps.map((step, idx) => {
       const remain = stats.counts[step.key];
       const excluded =
-        idx === 0 ? t('table.funnel.none') : formatCount(stats.counts[steps[idx - 1].key] - remain);
+        idx === 0 || step.key === 'poolTrades'
+          ? t('table.funnel.none')
+          : formatCount(stats.counts[steps[idx - 1].key] - remain);
       return [step.label, formatCount(remain), excluded];
     });
     return {
@@ -60,11 +72,31 @@ function buildTable(name: TableTokenName, stats: Stats): TableModel {
     };
   }
 
+  if (name === 'byRegion') {
+    return {
+      headers: [t('table.median.colRegion'), t('table.median.colPrice'), t('table.median.colCount')],
+      numericCols: [false, true, true],
+      rows: stats.byRegion.map((r) => [
+        r.region,
+        priceCell(r.median, r.ppMedian),
+        formatCount(r.count),
+      ]),
+    };
+  }
+
+  if (name === 'byMonth') {
+    return {
+      headers: [t('table.median.colMonth'), t('table.median.colPrice'), t('table.median.colCount')],
+      numericCols: [false, true, true],
+      rows: stats.byMonth.map((r) => [formatYm(r.ym), formatPrice(r.median), formatCount(r.count)]),
+    };
+  }
+
   if (name === 'bySgg') {
     return {
       headers: [t('table.median.colSgg'), t('table.median.colPrice'), t('table.median.colCount')],
       numericCols: [false, true, true],
-      rows: stats.bySgg.map((r) => [r.name, formatPrice(r.median), formatCount(r.count)]),
+      rows: stats.bySgg.map((r) => [r.name, priceCell(r.median, r.ppMedian), formatCount(r.count)]),
     };
   }
 
@@ -72,14 +104,14 @@ function buildTable(name: TableTokenName, stats: Stats): TableModel {
     return {
       headers: [t('table.median.colArea'), t('table.median.colPrice'), t('table.median.colCount')],
       numericCols: [false, true, true],
-      rows: stats.byArea.map((r) => [r.band, formatPrice(r.median), formatCount(r.count)]),
+      rows: stats.byArea.map((r) => [r.band, priceCell(r.median, r.ppMedian), formatCount(r.count)]),
     };
   }
 
   return {
     headers: [t('table.median.colAge'), t('table.median.colPrice'), t('table.median.colCount')],
     numericCols: [false, true, true],
-    rows: stats.byAge.map((r) => [r.band, formatPrice(r.median), formatCount(r.count)]),
+    rows: stats.byAge.map((r) => [r.band, priceCell(r.median, r.ppMedian), formatCount(r.count)]),
   };
 }
 
@@ -97,8 +129,8 @@ export function DataTable({ name, stats }: DataTableProps) {
                 <th
                   key={head}
                   scope="col"
-                  className={`h-11 px-[var(--space-3)] whitespace-nowrap ${
-                    idx === 0 ? 'sticky left-0 z-10 bg-bg' : ''
+                  className={`h-11 px-[var(--space-3)] ${
+                    idx === 0 ? 'sticky left-0 z-10 bg-bg break-keep' : 'whitespace-nowrap'
                   } ${model.numericCols[idx] ? 'text-right' : 'text-left'}`}
                 >
                   {head}
@@ -114,11 +146,18 @@ export function DataTable({ name, stats }: DataTableProps) {
                   {cells.map((cell, colIdx) => (
                     <td
                       key={colIdx}
-                      className={`type-body px-[var(--space-3)] whitespace-nowrap text-text ${
-                        colIdx === 0 ? `sticky left-0 z-10 ${rowBg}` : ''
+                      className={`type-body px-[var(--space-3)] py-[var(--space-2)] text-text ${
+                        colIdx === 0 ? `sticky left-0 z-10 break-keep ${rowBg}` : 'whitespace-nowrap'
                       } ${model.numericCols[colIdx] ? 'text-right tabular-nums' : 'text-left'}`}
                     >
-                      {cell}
+                      {typeof cell === 'string' ? (
+                        cell
+                      ) : (
+                        <>
+                          <span className="block">{cell.main}</span>
+                          <span className="type-small block text-text-muted">{cell.sub}</span>
+                        </>
+                      )}
                     </td>
                   ))}
                 </tr>

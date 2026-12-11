@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { project } from '@/features/map/logic/projection';
 import {
+  applyRegionChanges,
   fetchBoundaries,
   findContainingSgg,
   pointInRing,
@@ -12,6 +13,7 @@ import {
   type BoundaryFeature,
 } from '../../../scripts/data/boundary';
 import { geocodeComplexes } from '../../../scripts/data/geocode';
+import { resolveCurrentCodes } from '../../../scripts/data/lawd-codes';
 
 describe('projection & boundary (C-20)', () => {
   it('projects origin (126.0, 38.3) to [0, 0]', () => {
@@ -201,5 +203,63 @@ describe('geocodeComplexes (C-20)', () => {
 
     expect(res.ok).toBe(true);
     expect(f).not.toHaveBeenCalled();
+  });
+});
+
+describe('region changes (2026 행정구역 개편)', () => {
+  const ring = (lng: number): [number, number][] => [
+    [lng, 37.4],
+    [lng + 0.01, 37.4],
+    [lng + 0.01, 37.41],
+    [lng, 37.4],
+  ];
+  const feature = (code: string, rings: [number, number][][]): BoundaryFeature => ({
+    code,
+    sigKorNm: code,
+    name: code,
+    rings,
+    centroid: { lat: 37.4, lng: 126.5 },
+    path: toPath(rings.map((r) => [r])),
+  });
+
+  it('derives new districts from old boundaries and drops retired codes', () => {
+    const out = applyRegionChanges([
+      feature('28110', [ring(126.45), ring(126.62)]),
+      feature('28140', [ring(126.64)]),
+      feature('41590', [ring(126.9)]),
+      feature('11680', [ring(127.05)]),
+    ]);
+    const codes = out.map((b) => b.code);
+    expect(codes).toEqual(['11680', '28125', '28155', '41591', '41593', '41595', '41597']);
+    expect(out.find((b) => b.code === '28155')?.rings).toHaveLength(1);
+    expect(out.find((b) => b.code === '28125')?.rings).toHaveLength(2);
+    expect(out.find((b) => b.code === '41597')?.name).toBe('경기 화성시 동탄구');
+  });
+
+  it('keeps existing current-code boundaries untouched', () => {
+    const out = applyRegionChanges([feature('41597', [ring(127.07)]), feature('41590', [ring(126.9)])]);
+    expect(out.find((b) => b.code === '41597')?.rings[0][0][0]).toBe(127.07);
+  });
+
+  it('resolves current codes by latest trade, then unique dong, else null', () => {
+    const t = (complexId: string, lawdCode: string, umdName: string, dealDate: string) => ({
+      complexId,
+      lawdCode,
+      umdName,
+      dealDate,
+    });
+    const m = resolveCurrentCodes([
+      t('41590-1', '41590', '청계동', '2025-12-01'),
+      t('41590-1', '41597', '청계동', '2026-10-01'),
+      t('41590-2', '41590', '청계동', '2025-12-05'),
+      t('41590-3', '41595', '능동', '2026-10-01'),
+      t('41590-4', '41597', '능동', '2026-10-01'),
+      t('41590-5', '41590', '능동', '2025-12-05'),
+      t('11680-1', '11680', '대치동', '2026-10-01'),
+    ]);
+    expect(m.get('41590-1')).toBe('41597');
+    expect(m.get('41590-2')).toBe('41597');
+    expect(m.get('41590-5')).toBeNull();
+    expect(m.get('11680-1')).toBe('11680');
   });
 });

@@ -8,3 +8,8 @@ qa/screens
 test-results
 playwright-report
 tsconfig.tsbuildinfo
+.env
+.env.*
+연동결과-부동산실거래/
+연동결과-부동산위치/
+.playwright-mcp

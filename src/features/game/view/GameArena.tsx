@@ -121,6 +121,8 @@ export function GameArena({
           correct={lastCorrect}
           leftPrice={leftPrice}
           rightPrice={rightPrice}
+          leftAreaM2={state.pool.trades[current.left].areaM2}
+          rightAreaM2={state.pool.trades[current.right].areaM2}
           isFinal={isFinal}
           dataSourceLinkable={dataSourceLinkable}
           onNext={handleNext}

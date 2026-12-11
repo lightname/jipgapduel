@@ -1,116 +1,786 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-25T15:27:02.622Z",
-  "poolVersion": "20261126-0027",
+  "generatedAt": "2026-12-11T07:26:05.423Z",
+  "poolVersion": "20261211-1626",
   "period": {
-    "from": "2026-10",
-    "to": "2026-10"
+    "from": "2024-12",
+    "to": "2026-11"
   },
-  "sggCount": 5,
+  "sggCount": 77,
   "counts": {
-    "fetched": 412,
-    "afterCancel": 406,
-    "afterDirect": 395,
-    "afterNonIndividual": 390,
-    "afterLeasehold": 388,
-    "afterOutlier": 388,
-    "poolTrades": 369
+    "fetched": 522322,
+    "afterCancel": 489187,
+    "afterDirect": 468540,
+    "afterNonIndividual": 463368,
+    "afterLeasehold": 463322,
+    "afterInsufficient": 401627,
+    "afterOutlier": 401352,
+    "poolTrades": 7964
   },
   "pairBands": {
     "easy": {
-      "count": 300,
+      "count": 3000,
       "minPct": 0.3,
       "maxPct": null
     },
     "medium": {
-      "count": 300,
+      "count": 3000,
       "minPct": 0.1,
       "maxPct": 0.3
     },
     "hard": {
-      "count": 300,
+      "count": 3000,
       "minPct": 0.02,
       "maxPct": 0.1
     }
   },
+  "overall": {
+    "median": 60000,
+    "ppMedian": 2727,
+    "count": 401352,
+    "complexCount": 10724
+  },
+  "byRegion": [
+    {
+      "region": "서울",
+      "median": 104700,
+      "ppMedian": 4749,
+      "count": 107658,
+      "sggCount": 25
+    },
+    {
+      "region": "인천",
+      "median": 40000,
+      "ppMedian": 1754,
+      "count": 44353,
+      "sggCount": 9
+    },
+    {
+      "region": "경기",
+      "median": 53500,
+      "ppMedian": 2343,
+      "count": 249341,
+      "sggCount": 42
+    }
+  ],
+  "byMonth": [
+    {
+      "ym": "2024-12",
+      "median": 54550,
+      "count": 1128
+    },
+    {
+      "ym": "2025-01",
+      "median": 57000,
+      "count": 3921
+    },
+    {
+      "ym": "2025-02",
+      "median": 61500,
+      "count": 10151
+    },
+    {
+      "ym": "2025-03",
+      "median": 65650,
+      "count": 17832
+    },
+    {
+      "ym": "2025-04",
+      "median": 56000,
+      "count": 13909
+    },
+    {
+      "ym": "2025-05",
+      "median": 62800,
+      "count": 17976
+    },
+    {
+      "ym": "2025-06",
+      "median": 69000,
+      "count": 26544
+    },
+    {
+      "ym": "2025-07",
+      "median": 54900,
+      "count": 11981
+    },
+    {
+      "ym": "2025-08",
+      "median": 57600,
+      "count": 12355
+    },
+    {
+      "ym": "2025-09",
+      "median": 71500,
+      "count": 21099
+    },
+    {
+      "ym": "2025-10",
+      "median": 69800,
+      "count": 22463
+    },
+    {
+      "ym": "2025-11",
+      "median": 55500,
+      "count": 15680
+    },
+    {
+      "ym": "2025-12",
+      "median": 58900,
+      "count": 16398
+    },
+    {
+      "ym": "2026-01",
+      "median": 59400,
+      "count": 20254
+    },
+    {
+      "ym": "2026-02",
+      "median": 61000,
+      "count": 17944
+    },
+    {
+      "ym": "2026-03",
+      "median": 55800,
+      "count": 20563
+    },
+    {
+      "ym": "2026-04",
+      "median": 62000,
+      "count": 23942
+    },
+    {
+      "ym": "2026-05",
+      "median": 64500,
+      "count": 24616
+    },
+    {
+      "ym": "2026-06",
+      "median": 62000,
+      "count": 21946
+    },
+    {
+      "ym": "2026-07",
+      "median": 59500,
+      "count": 19813
+    },
+    {
+      "ym": "2026-08",
+      "median": 55000,
+      "count": 14841
+    },
+    {
+      "ym": "2026-09",
+      "median": 54500,
+      "count": 14234
+    },
+    {
+      "ym": "2026-10",
+      "median": 56300,
+      "count": 18009
+    },
+    {
+      "ym": "2026-11",
+      "median": 57500,
+      "count": 13753
+    }
+  ],
   "bySgg": [
+    {
+      "code": "11110",
+      "name": "서울 종로구",
+      "median": 110000,
+      "ppMedian": 4755,
+      "count": 730
+    },
+    {
+      "code": "11140",
+      "name": "서울 중구",
+      "median": 128000,
+      "ppMedian": 5470,
+      "count": 1570
+    },
+    {
+      "code": "11170",
+      "name": "서울 용산구",
+      "median": 199000,
+      "ppMedian": 8226,
+      "count": 1470
+    },
+    {
+      "code": "11200",
+      "name": "서울 성동구",
+      "median": 159000,
+      "ppMedian": 6899,
+      "count": 4625
+    },
+    {
+      "code": "11215",
+      "name": "서울 광진구",
+      "median": 151000,
+      "ppMedian": 6478,
+      "count": 2004
+    },
+    {
+      "code": "11230",
+      "name": "서울 동대문구",
+      "median": 97000,
+      "ppMedian": 4298,
+      "count": 4973
+    },
+    {
+      "code": "11260",
+      "name": "서울 중랑구",
+      "median": 67500,
+      "ppMedian": 3178,
+      "count": 3219
+    },
+    {
+      "code": "11290",
+      "name": "서울 성북구",
+      "median": 90000,
+      "ppMedian": 3968,
+      "count": 6634
+    },
+    {
+      "code": "11305",
+      "name": "서울 강북구",
+      "median": 71500,
+      "ppMedian": 3193,
+      "count": 2133
+    },
+    {
+      "code": "11320",
+      "name": "서울 도봉구",
+      "median": 54500,
+      "ppMedian": 2728,
+      "count": 3646
+    },
+    {
+      "code": "11350",
+      "name": "서울 노원구",
+      "median": 61000,
+      "ppMedian": 3451,
+      "count": 11104
+    },
+    {
+      "code": "11380",
+      "name": "서울 은평구",
+      "median": 89500,
+      "ppMedian": 4097,
+      "count": 4131
+    },
+    {
+      "code": "11410",
+      "name": "서울 서대문구",
+      "median": 105000,
+      "ppMedian": 4824,
+      "count": 4454
+    },
     {
       "code": "11440",
       "name": "서울 마포구",
-      "median": 144500,
-      "count": 93
+      "median": 149000,
+      "ppMedian": 6610,
+      "count": 4454
+    },
+    {
+      "code": "11470",
+      "name": "서울 양천구",
+      "median": 129000,
+      "ppMedian": 5317,
+      "count": 4156
+    },
+    {
+      "code": "11500",
+      "name": "서울 강서구",
+      "median": 90500,
+      "ppMedian": 4535,
+      "count": 6412
+    },
+    {
+      "code": "11530",
+      "name": "서울 구로구",
+      "median": 73700,
+      "ppMedian": 3443,
+      "count": 5339
+    },
+    {
+      "code": "11545",
+      "name": "서울 금천구",
+      "median": 63000,
+      "ppMedian": 2891,
+      "count": 1723
+    },
+    {
+      "code": "11560",
+      "name": "서울 영등포구",
+      "median": 120000,
+      "ppMedian": 5341,
+      "count": 5584
+    },
+    {
+      "code": "11590",
+      "name": "서울 동작구",
+      "median": 137000,
+      "ppMedian": 5694,
+      "count": 4898
+    },
+    {
+      "code": "11620",
+      "name": "서울 관악구",
+      "median": 88500,
+      "ppMedian": 3892,
+      "count": 3500
     },
     {
       "code": "11650",
       "name": "서울 서초구",
-      "median": 225000,
-      "count": 85
+      "median": 275000,
+      "ppMedian": 10320,
+      "count": 2999
     },
     {
       "code": "11680",
       "name": "서울 강남구",
-      "median": 315000,
-      "count": 93
+      "median": 262000,
+      "ppMedian": 11726,
+      "count": 4307
     },
     {
       "code": "11710",
       "name": "서울 송파구",
-      "median": 222000,
-      "count": 98
+      "median": 189900,
+      "ppMedian": 8033,
+      "count": 7304
+    },
+    {
+      "code": "11740",
+      "name": "서울 강동구",
+      "median": 140000,
+      "ppMedian": 6114,
+      "count": 6289
+    },
+    {
+      "code": "28110",
+      "name": "인천 중구",
+      "median": 35600,
+      "ppMedian": 1586,
+      "count": 2474
+    },
+    {
+      "code": "28140",
+      "name": "인천 동구",
+      "median": 23650,
+      "ppMedian": 1268,
+      "count": 909
+    },
+    {
+      "code": "28177",
+      "name": "인천 미추홀구",
+      "median": 37000,
+      "ppMedian": 1692,
+      "count": 3936
+    },
+    {
+      "code": "28185",
+      "name": "인천 연수구",
+      "median": 61500,
+      "ppMedian": 2460,
+      "count": 8635
+    },
+    {
+      "code": "28200",
+      "name": "인천 남동구",
+      "median": 37500,
+      "ppMedian": 1628,
+      "count": 6273
+    },
+    {
+      "code": "28237",
+      "name": "인천 부평구",
+      "median": 37000,
+      "ppMedian": 1784,
+      "count": 7584
+    },
+    {
+      "code": "28245",
+      "name": "인천 계양구",
+      "median": 27200,
+      "ppMedian": 1375,
+      "count": 4097
+    },
+    {
+      "code": "28260",
+      "name": "인천 서구",
+      "median": 51000,
+      "ppMedian": 2079,
+      "count": 10287
+    },
+    {
+      "code": "28710",
+      "name": "인천 강화군",
+      "median": 23000,
+      "ppMedian": 1210,
+      "count": 158
+    },
+    {
+      "code": "41111",
+      "name": "경기 수원시 장안구",
+      "median": 53000,
+      "ppMedian": 2394,
+      "count": 4519
+    },
+    {
+      "code": "41113",
+      "name": "경기 수원시 권선구",
+      "median": 47500,
+      "ppMedian": 2193,
+      "count": 7957
+    },
+    {
+      "code": "41115",
+      "name": "경기 수원시 팔달구",
+      "median": 67000,
+      "ppMedian": 3231,
+      "count": 3885
+    },
+    {
+      "code": "41117",
+      "name": "경기 수원시 영통구",
+      "median": 63700,
+      "ppMedian": 2883,
+      "count": 11131
+    },
+    {
+      "code": "41131",
+      "name": "경기 성남시 수정구",
+      "median": 123000,
+      "ppMedian": 5370,
+      "count": 2323
+    },
+    {
+      "code": "41133",
+      "name": "경기 성남시 중원구",
+      "median": 83150,
+      "ppMedian": 4067,
+      "count": 2858
+    },
+    {
+      "code": "41135",
+      "name": "경기 성남시 분당구",
+      "median": 140000,
+      "ppMedian": 6143,
+      "count": 8663
+    },
+    {
+      "code": "41150",
+      "name": "경기 의정부시",
+      "median": 34400,
+      "ppMedian": 1565,
+      "count": 8330
+    },
+    {
+      "code": "41171",
+      "name": "경기 안양시 만안구",
+      "median": 61800,
+      "ppMedian": 3037,
+      "count": 4167
+    },
+    {
+      "code": "41173",
+      "name": "경기 안양시 동안구",
+      "median": 73450,
+      "ppMedian": 3735,
+      "count": 9436
+    },
+    {
+      "code": "41190",
+      "name": "경기 부천시",
+      "median": 56000,
+      "ppMedian": 2504,
+      "count": 9968
+    },
+    {
+      "code": "41210",
+      "name": "경기 광명시",
+      "median": 77200,
+      "ppMedian": 3714,
+      "count": 6624
+    },
+    {
+      "code": "41220",
+      "name": "경기 평택시",
+      "median": 31500,
+      "ppMedian": 1373,
+      "count": 11171
+    },
+    {
+      "code": "41250",
+      "name": "경기 동두천시",
+      "median": 15900,
+      "ppMedian": 824,
+      "count": 1283
+    },
+    {
+      "code": "41271",
+      "name": "경기 안산시 상록구",
+      "median": 38500,
+      "ppMedian": 1816,
+      "count": 2515
+    },
+    {
+      "code": "41273",
+      "name": "경기 안산시 단원구",
+      "median": 47000,
+      "ppMedian": 2091,
+      "count": 4437
+    },
+    {
+      "code": "41281",
+      "name": "경기 고양시 덕양구",
+      "median": 57000,
+      "ppMedian": 2360,
+      "count": 7997
+    },
+    {
+      "code": "41285",
+      "name": "경기 고양시 일산동구",
+      "median": 51800,
+      "ppMedian": 1945,
+      "count": 3345
+    },
+    {
+      "code": "41287",
+      "name": "경기 고양시 일산서구",
+      "median": 38000,
+      "ppMedian": 1671,
+      "count": 4637
+    },
+    {
+      "code": "41290",
+      "name": "경기 과천시",
+      "median": 205000,
+      "ppMedian": 8835,
+      "count": 905
+    },
+    {
+      "code": "41310",
+      "name": "경기 구리시",
+      "median": 68500,
+      "ppMedian": 3193,
+      "count": 4787
+    },
+    {
+      "code": "41360",
+      "name": "경기 남양주시",
+      "median": 48800,
+      "ppMedian": 1978,
+      "count": 13790
+    },
+    {
+      "code": "41370",
+      "name": "경기 오산시",
+      "median": 35200,
+      "ppMedian": 1482,
+      "count": 5215
+    },
+    {
+      "code": "41390",
+      "name": "경기 시흥시",
+      "median": 42500,
+      "ppMedian": 1962,
+      "count": 9184
+    },
+    {
+      "code": "41410",
+      "name": "경기 군포시",
+      "median": 45000,
+      "ppMedian": 2299,
+      "count": 6519
+    },
+    {
+      "code": "41430",
+      "name": "경기 의왕시",
+      "median": 72000,
+      "ppMedian": 3115,
+      "count": 3500
+    },
+    {
+      "code": "41450",
+      "name": "경기 하남시",
+      "median": 102000,
+      "ppMedian": 4317,
+      "count": 6668
+    },
+    {
+      "code": "41461",
+      "name": "경기 용인시 처인구",
+      "median": 38500,
+      "ppMedian": 1713,
+      "count": 3791
+    },
+    {
+      "code": "41463",
+      "name": "경기 용인시 기흥구",
+      "median": 59000,
+      "ppMedian": 2289,
+      "count": 10816
+    },
+    {
+      "code": "41465",
+      "name": "경기 용인시 수지구",
+      "median": 85000,
+      "ppMedian": 3326,
+      "count": 11904
+    },
+    {
+      "code": "41480",
+      "name": "경기 파주시",
+      "median": 38500,
+      "ppMedian": 1517,
+      "count": 6882
+    },
+    {
+      "code": "41500",
+      "name": "경기 이천시",
+      "median": 23000,
+      "ppMedian": 1033,
+      "count": 2198
+    },
+    {
+      "code": "41550",
+      "name": "경기 안성시",
+      "median": 16150,
+      "ppMedian": 836,
+      "count": 3166
+    },
+    {
+      "code": "41570",
+      "name": "경기 김포시",
+      "median": 44500,
+      "ppMedian": 1842,
+      "count": 7807
+    },
+    {
+      "code": "41590",
+      "name": "경기 화성시",
+      "median": 59500,
+      "ppMedian": 2523,
+      "count": 24081
+    },
+    {
+      "code": "41610",
+      "name": "경기 광주시",
+      "median": 45200,
+      "ppMedian": 1862,
+      "count": 4898
+    },
+    {
+      "code": "41630",
+      "name": "경기 양주시",
+      "median": 31300,
+      "ppMedian": 1417,
+      "count": 4612
+    },
+    {
+      "code": "41650",
+      "name": "경기 포천시",
+      "median": 18950,
+      "ppMedian": 884,
+      "count": 1081
+    },
+    {
+      "code": "41670",
+      "name": "경기 여주시",
+      "median": 18350,
+      "ppMedian": 836,
+      "count": 1144
+    },
+    {
+      "code": "41800",
+      "name": "경기 연천군",
+      "median": 14700,
+      "ppMedian": 701,
+      "count": 139
+    },
+    {
+      "code": "41820",
+      "name": "경기 가평군",
+      "median": 23850,
+      "ppMedian": 994,
+      "count": 294
+    },
+    {
+      "code": "41830",
+      "name": "경기 양평군",
+      "median": 35500,
+      "ppMedian": 1571,
+      "count": 714
     }
   ],
   "byArea": [
     {
       "band": "60㎡ 이하",
-      "median": 129750,
-      "count": 138
+      "median": 48000,
+      "ppMedian": 2952,
+      "count": 160734
     },
     {
       "band": "60~85㎡",
-      "median": 233000,
-      "count": 169
+      "median": 64700,
+      "ppMedian": 2622,
+      "count": 193055
     },
     {
       "band": "85~102㎡",
-      "median": 358500,
-      "count": 16
+      "median": 80800,
+      "ppMedian": 2706,
+      "count": 14935
     },
     {
       "band": "102~135㎡",
-      "median": 263000,
-      "count": 41
+      "median": 92500,
+      "ppMedian": 2566,
+      "count": 26631
     },
     {
       "band": "135㎡ 초과",
-      "median": 330000,
-      "count": 24
+      "median": 112000,
+      "ppMedian": 2351,
+      "count": 5997
     }
   ],
   "byAge": [
     {
       "band": "5년 이내",
-      "median": 240000,
-      "count": 23
+      "median": 64800,
+      "ppMedian": 2995,
+      "count": 50073
     },
     {
       "band": "6~10년",
-      "median": 258500,
-      "count": 38
+      "median": 66000,
+      "ppMedian": 2930,
+      "count": 71437
     },
     {
       "band": "11~20년",
-      "median": 222750,
-      "count": 106
+      "median": 66900,
+      "ppMedian": 2606,
+      "count": 80360
     },
     {
       "band": "21~30년",
-      "median": 138500,
-      "count": 114
+      "median": 53000,
+      "ppMedian": 2363,
+      "count": 124421
     },
     {
       "band": "30년 초과",
-      "median": 269000,
-      "count": 107
+      "median": 55000,
+      "ppMedian": 3008,
+      "count": 75061
     }
   ]
 }

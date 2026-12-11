@@ -8,7 +8,6 @@ export type DataSourceVariant = 'footer' | 'reveal' | 'guide' | 'landing';
 
 export type DataSourceProps = {
   variant: DataSourceVariant;
-  generatedAt?: string | null;
   linkable: boolean;
   from?: string;
 };
@@ -20,8 +19,8 @@ const DEFAULT_FROM: Record<DataSourceVariant, string> = {
   landing: 'S-01',
 };
 
-export function DataSource({ variant, generatedAt, linkable, from }: DataSourceProps) {
-  const date = generatedAt ? generatedAt.slice(0, 10) : null;
+// 갱신 날짜는 표시하지 않는다(시간이 지나면 낡아 보임). 데이터 기간은 각 표·문장이 보여준다
+export function DataSource({ variant, linkable, from }: DataSourceProps) {
   const screenFrom = from ?? DEFAULT_FROM[variant];
 
   const onLinkClick = () => {
@@ -31,7 +30,7 @@ export function DataSource({ variant, generatedAt, linkable, from }: DataSourceP
   if (variant === 'footer') {
     return (
       <p className="type-small text-text-muted">
-        {date ? t('common.source.footer', { date }) : t('common.source.footerNoDate')}
+        {t('common.source.footer')}
       </p>
     );
   }
@@ -39,7 +38,7 @@ export function DataSource({ variant, generatedAt, linkable, from }: DataSourceP
   if (variant === 'guide') {
     return (
       <p className="type-small text-text-muted">
-        {date ? t('common.source.guide', { date }) : t('common.source.guideNoDate')}
+        {t('common.source.guide')}
       </p>
     );
   }

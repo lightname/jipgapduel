@@ -1,22 +1,42 @@
 import { formatYm } from '@/lib/format';
 
-export type TableTokenName = 'filterFunnel' | 'pairBands' | 'bySgg' | 'byArea' | 'byAge';
+export type TableTokenName =
+  | 'filterFunnel'
+  | 'pairBands'
+  | 'byRegion'
+  | 'byMonth'
+  | 'bySgg'
+  | 'byArea'
+  | 'byAge';
 export type MetaTokenName = 'period' | 'generatedAt';
 export type CtaTokenName = 'primary' | 'secondary';
+export type SummaryTokenName = 'overall' | 'region' | 'sgg' | 'area' | 'age' | 'month' | 'source';
 
 export type BodyBlock =
   | { type: 'md'; text: string }
   | { type: 'token'; kind: 'table'; name: TableTokenName }
   | { type: 'token'; kind: 'meta'; name: MetaTokenName }
-  | { type: 'token'; kind: 'cta'; name: CtaTokenName };
+  | { type: 'token'; kind: 'cta'; name: CtaTokenName }
+  | { type: 'token'; kind: 'summary'; name: SummaryTokenName };
 
-const ALLOWED: Record<'table' | 'meta' | 'cta', ReadonlySet<string>> = {
-  table: new Set<TableTokenName>(['filterFunnel', 'pairBands', 'bySgg', 'byArea', 'byAge']),
+type TokenKind = 'table' | 'meta' | 'cta' | 'summary';
+
+const ALLOWED: Record<TokenKind, ReadonlySet<string>> = {
+  table: new Set<TableTokenName>([
+    'filterFunnel',
+    'pairBands',
+    'byRegion',
+    'byMonth',
+    'bySgg',
+    'byArea',
+    'byAge',
+  ]),
   meta: new Set<MetaTokenName>(['period', 'generatedAt']),
   cta: new Set<CtaTokenName>(['primary', 'secondary']),
+  summary: new Set<SummaryTokenName>(['overall', 'region', 'sgg', 'area', 'age', 'month', 'source']),
 };
 
-const FULL_TOKEN_RE = /^\{\{(table|meta|cta):([A-Za-z]+)\}\}$/;
+const FULL_TOKEN_RE = /^\{\{(table|meta|cta|summary):([A-Za-z]+)\}\}$/;
 const ANY_TOKEN_RE = /\{\{[^}]*\}\}/;
 
 export function splitBody(body: string): BodyBlock[] {
@@ -33,7 +53,7 @@ export function splitBody(body: string): BodyBlock[] {
     const trimmed = line.trim();
     const match = trimmed.match(FULL_TOKEN_RE);
     if (match) {
-      const kind = match[1] as 'table' | 'meta' | 'cta';
+      const kind = match[1] as TokenKind;
       const name = match[2];
       if (!ALLOWED[kind].has(name)) {
         throw new Error(`unknown token: ${trimmed}`);
@@ -41,7 +61,8 @@ export function splitBody(body: string): BodyBlock[] {
       flushMd();
       if (kind === 'table') blocks.push({ type: 'token', kind, name: name as TableTokenName });
       else if (kind === 'meta') blocks.push({ type: 'token', kind, name: name as MetaTokenName });
-      else blocks.push({ type: 'token', kind, name: name as CtaTokenName });
+      else if (kind === 'cta') blocks.push({ type: 'token', kind, name: name as CtaTokenName });
+      else blocks.push({ type: 'token', kind, name: name as SummaryTokenName });
       continue;
     }
 

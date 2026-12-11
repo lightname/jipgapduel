@@ -17,11 +17,13 @@ export function HowToSection() {
         {STEPS.map((step) => (
           <div
             key={step.img}
-            className="flex flex-col rounded-[var(--radius-lg)] bg-surface p-[var(--space-6)] shadow-[var(--shadow-card)]"
+            className="flex items-center gap-[var(--space-4)] rounded-[var(--radius-lg)] bg-surface p-[var(--space-4)] shadow-[var(--shadow-card)] md:flex-col md:items-start md:p-[var(--space-6)]"
           >
-            <Img id={step.img} className="h-24 w-24 object-contain" />
-            <h3 className="type-h3 mt-[var(--space-4)] text-text">{t(step.titleKey)}</h3>
-            <p className="type-body mt-[var(--space-2)] text-text-muted">{t(step.bodyKey)}</p>
+            <Img id={step.img} className="h-16 w-16 shrink-0 object-contain md:h-24 md:w-24" />
+            <div>
+              <h3 className="type-h3 text-text">{t(step.titleKey)}</h3>
+              <p className="type-body mt-[var(--space-1)] text-text-muted">{t(step.bodyKey)}</p>
+            </div>
           </div>
         ))}
       </div>

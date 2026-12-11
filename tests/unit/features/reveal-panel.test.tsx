@@ -13,6 +13,8 @@ describe('RevealPanel (T-09, S-04)', () => {
         correct={true}
         leftPrice={123500}
         rightPrice={145000}
+        leftAreaM2={84}
+        rightAreaM2={84}
         isFinal={false}
         dataSourceLinkable={true}
         onNext={onNext}
@@ -20,9 +22,10 @@ describe('RevealPanel (T-09, S-04)', () => {
     );
 
     expect(getByText('정답이에요')).toBeTruthy();
-    expect(getByText('가격 차이 +2억 1,500만원 (17.4%)')).toBeTruthy();
+    expect(getByText('2억 1,500만원 더 비싸요 (17.4%)')).toBeTruthy();
+    expect(getByText('전용 3.3㎡당 왼쪽 4,860만원 · 오른쪽 5,706만원')).toBeTruthy();
     const img = container.querySelector('img');
-    expect(img?.getAttribute('src')).toBe('/images/verdict-correct.svg');
+    expect(img?.getAttribute('src')).toContain('verdict-correct.webp');
     expect(getByText('데이터 기준 보기')).toBeTruthy();
 
     const btn = getByRole('button', { name: '다음 문제' });
@@ -46,7 +49,7 @@ describe('RevealPanel (T-09, S-04)', () => {
     );
 
     expect(getByText('오답이에요')).toBeTruthy();
-    expect(container.querySelector('img')?.getAttribute('src')).toBe('/images/verdict-wrong.svg');
+    expect(container.querySelector('img')?.getAttribute('src')).toContain('verdict-wrong.webp');
     expect(getByRole('button', { name: '결과 보기' })).toBeTruthy();
     expect(queryByText('데이터 기준 보기')).toBeNull();
   });

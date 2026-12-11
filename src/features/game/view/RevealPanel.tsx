@@ -5,13 +5,15 @@ import { Button } from '@/components/Button';
 import { DataSource } from '@/components/DataSource';
 import { Img } from '@/components/Img';
 import { track } from '@/lib/analytics/track';
-import { formatDiff } from '@/lib/format';
+import { formatPrice, formatRatio, pricePerPyeong } from '@/lib/format';
 import { t } from '@/lib/i18n/t';
 
 export type RevealPanelProps = {
   correct: boolean;
   leftPrice: number;
   rightPrice: number;
+  leftAreaM2?: number;
+  rightAreaM2?: number;
   isFinal: boolean;
   dataSourceLinkable: boolean;
   onNext: () => void;
@@ -21,6 +23,8 @@ export function RevealPanel({
   correct,
   leftPrice,
   rightPrice,
+  leftAreaM2,
+  rightAreaM2,
   isFinal,
   dataSourceLinkable,
   onNext,
@@ -73,8 +77,19 @@ export function RevealPanel({
             {correct ? t('s04.verdict.correct') : t('s04.verdict.wrong')}
           </p>
           <p className="type-body tabular-nums text-text">
-            {t('s04.verdict.diff', { diff: formatDiff(leftPrice, rightPrice) })}
+            {t('s04.verdict.diff', {
+              diff: formatPrice(Math.abs(leftPrice - rightPrice)),
+              ratio: formatRatio(leftPrice, rightPrice),
+            })}
           </p>
+          {leftAreaM2 && rightAreaM2 ? (
+            <p className="type-small mt-[var(--space-1)] tabular-nums text-text-muted">
+              {t('s04.verdict.perPyeong', {
+                left: formatPrice(pricePerPyeong(leftPrice, leftAreaM2)),
+                right: formatPrice(pricePerPyeong(rightPrice, rightAreaM2)),
+              })}
+            </p>
+          ) : null}
         </div>
       </div>
 

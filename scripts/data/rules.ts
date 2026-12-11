@@ -1,6 +1,8 @@
 export const COLLECT = {
   months: 24,
   recentMonths: 3,
+  // 출제·통계에 쓰는 최근 개월 수. 그 이전 거래는 이상치 비교(12개월 lookback)에만 쓴다
+  useMonths: 12,
 } as const;
 
 export const OUTLIER = {

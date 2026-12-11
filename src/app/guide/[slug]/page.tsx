@@ -6,6 +6,7 @@ import { DataSource } from '@/components/DataSource';
 import { Img } from '@/components/Img';
 import { JsonLd } from '@/components/JsonLd';
 import { GuideBody, GuideStickyBar, RelatedGuide } from '@/features/guide';
+import { QuickShareButton } from '@/features/share';
 import { getGuide, isGuideLinkable, listGuides } from '@/lib/content/load';
 import { t } from '@/lib/i18n/t';
 import { buildMetadata } from '@/lib/seo/build-metadata';
@@ -54,8 +55,10 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: guide.title,
-    dateModified: guide.updatedAt,
-    author: { '@type': 'Organization', name: site.name },
+    description: guide.description,
+    image: `${site.SITE_URL}/og/guide-${guide.slug}.png`,
+    author: { '@type': 'Organization', name: site.name, url: site.SITE_URL },
+    publisher: { '@type': 'Organization', name: site.name, url: site.SITE_URL },
   };
 
   const breadcrumbLd = {
@@ -105,9 +108,14 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
       <header className="mt-[var(--space-4)]">
         <h1 className="type-h1 text-text">{guide.title}</h1>
-        <div className="type-small mt-[var(--space-3)] flex flex-wrap items-center gap-x-[var(--space-2)] text-text-muted">
-          <DataSource variant="guide" generatedAt={stats.generatedAt} linkable={false} />
-          <span>{t('s06.meta.updated', { date: guide.updatedAt })}</span>
+        <div className="type-small mt-[var(--space-3)] flex flex-wrap items-center justify-between gap-[var(--space-2)] text-text-muted">
+          <DataSource variant="guide" linkable={false} />
+          <QuickShareButton
+            label={t('s06.share')}
+            title={guide.title}
+            text={guide.description}
+            path={`/guide/${guide.slug}`}
+          />
         </div>
       </header>
 

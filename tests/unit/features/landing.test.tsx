@@ -15,6 +15,7 @@ const mockStats: Stats = {
     afterDirect: 9500,
     afterNonIndividual: 9200,
     afterLeasehold: 9100,
+    afterInsufficient: 8900,
     afterOutlier: 8900,
     poolTrades: 7842,
   },
@@ -23,6 +24,9 @@ const mockStats: Stats = {
     medium: { count: 3000, minPct: 0.1, maxPct: 0.3 },
     hard: { count: 3000, minPct: 0.02, maxPct: 0.1 },
   },
+  overall: { median: 59400, ppMedian: 2628, count: 226313, complexCount: 10328 },
+  byRegion: [],
+  byMonth: [],
   bySgg: [],
   byArea: [],
   byAge: [],
@@ -59,7 +63,8 @@ describe('Landing (S-01)', () => {
     expect(screen.getByText('2024년 11월 ~ 2026년 10월')).toBeTruthy();
     expect(screen.getByText('7,842건')).toBeTruthy();
     expect(screen.getByText('수도권 78개 시군구')).toBeTruthy();
-    expect(screen.getByText('2026-11-25')).toBeTruthy();
+    expect(screen.getByText('226,313건')).toBeTruthy();
+    expect(screen.queryByText('2026-11-25')).toBeNull();
     expect(screen.getByRole('link', { name: '제외 기준 보기' }).getAttribute('href')).toBe(
       '/guide/data-source',
     );

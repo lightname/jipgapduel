@@ -4,12 +4,14 @@ import sitemap from '@/app/sitemap';
 import { buildMetadata } from '@/lib/seo/build-metadata';
 
 describe('SEO sitemap and metadata', () => {
-  it('includes only level-1 indexable routes in sitemap', () => {
+  it('includes game routes and reviewed guides at the configured level, not legal pages', () => {
     const urls = sitemap().map((entry) => entry.url);
     expect(urls).toEqual([
       site.SITE_URL,
       `${site.SITE_URL}/daily`,
       `${site.SITE_URL}/infinite`,
+      `${site.SITE_URL}/guide/data-source`,
+      `${site.SITE_URL}/guide/median-price`,
     ]);
   });
 

@@ -58,14 +58,15 @@ vi.mock('node:fs', async () => {
 
 describe('SEO sitemap level 2 with reviewed guides (T-18)', () => {
   it('indexLevel 2에서 reviewed:true + 본문 있는 가이드 2개가 sitemap에 포함된다', async () => {
+    const { site } = await import('@config');
     const { default: sitemap } = await import('@/app/sitemap');
     const urls = sitemap().map((entry) => entry.url);
     expect(urls).toEqual([
-      'https://price-duel.pages.dev',
-      'https://price-duel.pages.dev/daily',
-      'https://price-duel.pages.dev/infinite',
-      'https://price-duel.pages.dev/guide/data-source',
-      'https://price-duel.pages.dev/guide/median-price',
+      site.SITE_URL,
+      `${site.SITE_URL}/daily`,
+      `${site.SITE_URL}/infinite`,
+      `${site.SITE_URL}/guide/data-source`,
+      `${site.SITE_URL}/guide/median-price`,
     ]);
   });
 });

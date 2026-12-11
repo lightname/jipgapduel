@@ -11,17 +11,15 @@
       "daily": "오늘의 10문제",
       "infinite": "무한 모드",
       "guideDataSource": "데이터 출처와 제외 기준",
-      "guideMedianPrice": "조건별 중간 가격",
+      "guideMedianPrice": "시군구별 중위가격",
       "privacy": "개인정보처리방침",
       "copyright": "© 집값대결 · 기록은 이 브라우저에만 저장돼요"
     },
     "source": {
-      "footer": "출처 국토교통부 아파트 매매 실거래 자료 · 데이터 갱신 {date}",
-      "footerNoDate": "출처 국토교통부 아파트 매매 실거래 자료",
+      "footer": "출처 국토교통부 아파트 매매 실거래 자료 · 신고 후 정정·해제될 수 있어 참고용으로만 봐 주세요",
       "reveal": "국토교통부 실거래 자료",
       "revealLink": "데이터 기준 보기",
-      "guide": "출처 국토교통부 아파트 매매 실거래 자료 · 데이터 갱신 {date}",
-      "guideNoDate": "출처 국토교통부 아파트 매매 실거래 자료",
+      "guide": "출처 국토교통부 아파트 매매 실거래 자료",
       "landing": "실제 신고된 거래만 썼어요. 해제·직거래는 뺐어요",
       "landingLink": "제외 기준 보기"
     },
@@ -67,7 +65,8 @@
       "ctaPrimary": "오늘의 10문제 풀기",
       "ctaSecondary": "무한 모드 하기",
       "noSignup": "가입 없이 바로 시작해요",
-      "doneBadge": "오늘 완료 · {score}/10"
+      "doneBadge": "오늘 완료 · {score}/10",
+      "share": "게임 공유하기"
     },
     "how": {
       "title": "이렇게 풀어요",
@@ -78,6 +77,11 @@
       "step3Title": "데일리는 10문제, 무한은 틀릴 때까지",
       "step3Body": "최고 기록은 이 브라우저에 저장돼요"
     },
+    "taster": {
+      "title": "맛보기 한 문제",
+      "after": "오늘의 문제는 이런 대결이 10개예요",
+      "cta": "이어서 오늘의 10문제 풀기"
+    },
     "data": {
       "title": "이 게임의 데이터",
       "periodLabel": "거래 기간",
@@ -86,12 +90,12 @@
       "tradesValue": "{count}건",
       "regionLabel": "지역",
       "regionValue": "수도권 {count}개 시군구",
-      "updatedLabel": "데이터 갱신"
+      "analyzedLabel": "분석한 거래"
     }
   },
   "s02": {
     "seo": {
-      "h1": "오늘의 10문제"
+      "h1": "오늘의 집값 퀴즈 10문제"
     },
     "header": {
       "label": "데일리 #{no}",
@@ -112,7 +116,7 @@
   },
   "s03": {
     "seo": {
-      "h1": "끝까지 맞혀 보세요"
+      "h1": "아파트 가격 비교 무한 모드"
     },
     "header": {
       "streak": "연속 {streak}",
@@ -148,7 +152,8 @@
     "verdict": {
       "correct": "정답이에요",
       "wrong": "오답이에요",
-      "diff": "가격 차이 {diff}"
+      "diff": "{diff} 더 비싸요 ({ratio})",
+      "perPyeong": "전용 3.3㎡당 왼쪽 {left} · 오른쪽 {right}"
     },
     "cta": {
       "next": "다음 문제",
@@ -192,17 +197,15 @@
       "replay": "다시 도전하기"
     },
     "link": {
-      "medianPrice": "조건별 중간 가격 보기"
+      "medianPrice": "시군구별 중위가격 보기"
     }
   },
   "s06": {
+    "share": "이 글 공유하기",
     "breadcrumb": {
       "ariaLabel": "현재 위치",
       "home": "홈",
       "sep": "›"
-    },
-    "meta": {
-      "updated": "· 글 수정 {date}"
     },
     "cta": {
       "primaryTitle": "둘 중 더 비싼 집은?",
@@ -216,10 +219,20 @@
     },
     "dataset": {
       "creator": "국토교통부"
+    },
+    "summary": {
+      "overall": "{period} 동안 수도권에서 해제·직거래·이상치 등을 빼고 남은 아파트 매매는 {count}건({complexCount}개 단지)이에요. 이 거래들의 중위가격은 {median}, 전용 3.3㎡당 중위가격은 {pp}이에요.",
+      "regionItem": "{region} {median}",
+      "region": "지역별 중위가격은 {list}이에요. 가장 높은 곳({top})은 가장 낮은 곳({bottom})의 {times}배예요.",
+      "sgg": "중위가격이 가장 높은 시군구는 {topName}({topMedian}), 가장 낮은 시군구는 {lowName}({lowMedian})이에요. 전용 3.3㎡당 가격이 가장 높은 곳은 {ppTopName}({ppTop})이에요. 거래가 가장 많았던 곳은 {busyName}({busyCount}건)이에요.",
+      "area": "거래가 가장 많은 면적대는 전용 {band}로 {count}건, 전체의 {share}예요. 이 면적대의 중위가격은 {median}이에요.",
+      "age": "준공 {newBand} 아파트의 중위가격은 {newMedian}(3.3㎡당 {newPp}), {oldBand} 아파트는 {oldMedian}(3.3㎡당 {oldPp})이에요.",
+      "month": "월별 중위가격은 {min}에서 {max} 사이였어요. 거래가 가장 많았던 달은 {busyYm}({busyCount}건)이에요.",
+      "source": "{period} 동안 신고된 수도권 아파트 매매는 {fetched}건이에요. 이 중 {removed}건({removedShare})을 빼고 남은 {remain}건으로 통계를 냈고, 문제에는 그중 {pool}건을 골라 써요. 가장 많이 빠진 이유는 {topReason}({topReasonCount}건)이에요."
     }
   },
   "table": {
-    "caption": "출처 국토교통부 아파트 매매 실거래 자료 · 기간 {period} · 필터 통과 거래 기준",
+    "caption": "출처 국토교통부 아파트 매매 실거래 자료 · 기간 {period} · 해제·직거래·이상치 등을 뺀 거래 기준",
     "bySggWarning": "거래 30건 미만 시군구는 표에서 뺐어요",
     "funnel": {
       "colStep": "단계",
@@ -231,8 +244,9 @@
       "afterDirect": "직거래 제외",
       "afterNonIndividual": "개인 외 거래 제외",
       "afterLeasehold": "토지임대부 제외",
+      "afterInsufficient": "비교할 과거 거래 부족 제외",
       "afterOutlier": "이상치 제외",
-      "poolTrades": "출제 풀"
+      "poolTrades": "출제용으로 고른 거래"
     },
     "bands": {
       "colBand": "난이도",
@@ -248,8 +262,19 @@
       "colSgg": "시군구",
       "colArea": "전용면적",
       "colAge": "연식(거래 시점)",
-      "colPrice": "중간 가격",
-      "colCount": "거래 수"
+      "colPrice": "중위가격",
+      "colCount": "거래 수",
+      "colRegion": "지역",
+      "colMonth": "거래 월",
+      "ppSub": "3.3㎡당 {pp}"
+    },
+    "reason": {
+      "afterCancel": "해제 거래",
+      "afterDirect": "직거래",
+      "afterNonIndividual": "개인 외 거래",
+      "afterLeasehold": "토지임대부",
+      "afterInsufficient": "비교할 과거 거래 부족",
+      "afterOutlier": "이상치"
     }
   },
   "s07": {

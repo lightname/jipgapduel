@@ -57,19 +57,19 @@
 - Complex(pool): id:string, name:string, sggCode:string, umd:string, buildYear:number, lat:number, lng:number, coordSource:"parcel"|"road"|"dong"|"sgg"
 - PoolTrade(pool): id:string, complexId:string→Complex.id, areaM2:number, floor:number, dealYm:string, price:number
 - Pool(`public/data/pool.json`): schemaVersion:1, poolVersion:string(`YYYYMMDD-HHmm` KST), generatedAt:string(ISO), period:{from,to}(`YYYY-MM`), sgg:Sgg[], complexes:Complex[], trades:PoolTrade[], pairs:{easy,medium,hard: [number,number][]}(trades 인덱스)
-- Stats(`src/generated/stats.json`): generatedAt, poolVersion, period, sggCount:number, counts:{fetched, afterCancel, afterDirect, afterNonIndividual, afterLeasehold, afterOutlier, poolTrades}, pairBands:{easy|medium|hard:{count,minPct,maxPct}}, bySgg:[{code,name,median,count}], byArea:[{band,median,count}], byAge:[{band,median,count}]
+- Stats(`src/generated/stats.json`): generatedAt, poolVersion, period, sggCount:number, counts:{fetched, afterCancel, afterDirect, afterNonIndividual, afterLeasehold, afterInsufficient, afterOutlier, poolTrades}(모두 출제 기간 거래 기준), pairBands:{easy|medium|hard:{count,minPct,maxPct}}, overall:{median,ppMedian,count,complexCount}, byRegion:[{region,median,ppMedian,count,sggCount}](서울·인천·경기), byMonth:[{ym,median,count}], bySgg:[{code,name,median,ppMedian,count}], byArea:[{band,median,ppMedian,count}], byAge:[{band,median,ppMedian,count}] (median=거래가 중위값, ppMedian=전용 3.3㎡당 가격 중위값, 단위 만원)
 - DailyRecord(localStorage `pd:v1:daily:{YYYY-MM-DD}`): poolVersion:string, answers:boolean[], maxStreak:number, done:boolean
 - BestRecord(localStorage `pd:v1:best:infinite`): number
 
 ## 데이터 규칙
 | ID | 규칙 | 값 |
 |---|---|---|
-| R-01 | 수집 월 | 실행 시점 KST 기준 전월까지 24개월. 최근 3개월은 매번 재수집, 그 이전은 캐시 우선 |
+| R-01 | 수집 월 | 실행 시점 KST 기준 전월까지 24개월. 최근 3개월은 매번 재수집, 그 이전은 캐시 우선. 출제·통계는 최근 12개월(`COLLECT.useMonths`)만, 그 이전은 R-04 비교 기준으로만 사용 |
 | R-02 | 수집 시군구 | 아래 기본 목록 ∪ VWorld 현재 시군구(sig_cd가 11·28·41로 시작) |
 | R-03 | 제외 필터(순서) | cancel: cdealType 또는 cdealDay 값 있음 → direct: dealingGbn="직거래" → nonIndividual: buyerGbn 또는 slerGbn ≠ "개인" → leasehold: landLeaseholdGbn="Y" |
-| R-04 | 이상치 | 같은 complexId, 면적 차 ≤ 3㎡, 거래일 이전 12개월 내 거래 중 최근 5건의 ㎡당가 중앙값 대비 |비율−1| > 0.40이면 제외. 비교 거래 < 2건이면 제외(`--sample` 모드는 통과) |
+| R-04 | 이상치 | 같은 complexId, 면적 차 ≤ 3㎡, 거래일 이전 12개월 내 거래 중 최근 5건의 ㎡당가 중앙값 대비 |비율−1| > 0.40이면 제외. 비교 거래 < 2건이면 제외(`--sample` 모드는 통과). 집계는 비교 거래 부족(afterInsufficient)과 이상치(afterOutlier)를 나눈다 |
 | R-05 | 좌표 폴백 | parcel(지번) → road(도로명) → dong(같은 lawdCode·umdName 좌표 평균) → sgg(해당 시군구 경계 꼭짓점 평균) → 없으면 단지 제외 |
-| R-06 | 시군구 재배정 | 좌표가 들어 있는 현재 시군구 경계로 sggCode·name 결정. 어느 경계에도 없으면 수집 코드·기본 목록 이름 사용 |
+| R-06 | 시군구 재배정 | 단지의 현행 법정동코드(가장 최근 현행 코드 거래 → 같은 옛 코드·법정동의 유일한 현행 코드 → 없으면 출제 제외)로 sggCode·name 결정. 그 코드의 경계가 없을 때만 좌표가 들어 있는 경계 사용. 폐지 코드(28110·28140·28260·41190·41590)는 과거 거래 수집에만 쓴다 |
 | R-07 | 풀 샘플링 | 최대 8,000건. 시군구별 할당 = min(보유, max(30, floor(8000×비율))), 합계 초과 시 30 초과분을 비례 축소. 단지당 최대 5건. 시드 = poolVersion |
 | R-08 | 난이도 구간 | pct = (고가−저가)/저가. easy ≥ 0.30, medium 0.10 ≤ pct < 0.30, hard 0.02 ≤ pct < 0.10 |
 | R-09 | 쌍 | 구간별 3,000쌍(`--sample` ≥ 100). 같은 complexId 금지, 동일가 금지, 중복 쌍 금지 |
@@ -82,7 +82,7 @@
 - 서울: 11110 종로구, 11140 중구, 11170 용산구, 11200 성동구, 11215 광진구, 11230 동대문구, 11260 중랑구, 11290 성북구, 11305 강북구, 11320 도봉구, 11350 노원구, 11380 은평구, 11410 서대문구, 11440 마포구, 11470 양천구, 11500 강서구, 11530 구로구, 11545 금천구, 11560 영등포구, 11590 동작구, 11620 관악구, 11650 서초구, 11680 강남구, 11710 송파구, 11740 강동구
 - 인천: 28110 중구, 28140 동구, 28177 미추홀구, 28185 연수구, 28200 남동구, 28237 부평구, 28245 계양구, 28260 서구, 28710 강화군, 28720 옹진군
 - 경기: 41111 수원시 장안구, 41113 수원시 권선구, 41115 수원시 팔달구, 41117 수원시 영통구, 41131 성남시 수정구, 41133 성남시 중원구, 41135 성남시 분당구, 41150 의정부시, 41171 안양시 만안구, 41173 안양시 동안구, 41190 부천시, 41192 부천시 원미구, 41194 부천시 소사구, 41196 부천시 오정구, 41210 광명시, 41220 평택시, 41250 동두천시, 41271 안산시 상록구, 41273 안산시 단원구, 41281 고양시 덕양구, 41285 고양시 일산동구, 41287 고양시 일산서구, 41290 과천시, 41310 구리시, 41360 남양주시, 41370 오산시, 41390 시흥시, 41410 군포시, 41430 의왕시, 41450 하남시, 41461 용인시 처인구, 41463 용인시 기흥구, 41465 용인시 수지구, 41480 파주시, 41500 이천시, 41550 안성시, 41570 김포시, 41590 화성시, 41610 광주시, 41630 양주시, 41650 포천시, 41670 여주시, 41800 연천군, 41820 가평군, 41830 양평군
-- 인천 2026-07 개편(제물포·영종·서해·검단구), 화성 2026-02 일반구(만세·효행·병점·동탄구) 코드는 R-02의 VWorld 현재 목록으로 들어온다. 시도 전체 표기: 11 서울특별시, 28 인천광역시, 41 경기도. 화면 표기: 서울·인천·경기
+- 인천 2026-07 개편(28125 제물포구·28155 영종구·28275 서해구·28290 검단구), 화성 2026-02 일반구(41591 만세구·41593 효행구·41595 병점구·41597 동탄구) 코드는 기본 목록에 포함한다. VWorld 키가 없어 KOSTAT 2018 경계로 폴백하면 새 시군구는 옛 경계로 대신 그린다(`DERIVED_BOUNDARIES`). 시도 전체 표기: 11 서울특별시, 28 인천광역시, 41 경기도. 화면 표기: 서울·인천·경기
 
 ## API 계약
 공통 응답 형식(정적 JSON): 최상위에 `schemaVersion`, `poolVersion`, `generatedAt`를 둔다(Pool·Stats).

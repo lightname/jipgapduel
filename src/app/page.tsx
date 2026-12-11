@@ -6,7 +6,9 @@ import {
   DataSummarySection,
   HeroSection,
   HowToSection,
+  loadTaster,
   StickyCtaBar,
+  TasterSection,
 } from '@/features/landing';
 import { isGuideLinkable } from '@/lib/content/load';
 import { t } from '@/lib/i18n/t';
@@ -23,6 +25,7 @@ export const metadata: Metadata = buildMetadata({
 
 export default function HomePage() {
   const stats = loadStats();
+  const taster = loadTaster();
   const dataSourceLinkable = isGuideLinkable('data-source');
 
   const jsonLd = {
@@ -35,7 +38,9 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <HeroSection />
+      <HeroSection>
+        {taster ? <TasterSection pool={taster.pool} question={taster.question} /> : null}
+      </HeroSection>
       <HowToSection />
       <DataSummarySection stats={stats} dataSourceLinkable={dataSourceLinkable} />
       <div className="mx-auto w-full max-w-[1120px] px-5 md:px-8">

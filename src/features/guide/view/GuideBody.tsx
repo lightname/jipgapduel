@@ -1,5 +1,6 @@
 import { marked } from 'marked';
 import type { Stats } from '@/lib/stats';
+import { buildSummary } from '../logic/summary';
 import { formatMetaToken, splitBody } from '../logic/tokens';
 import { DataTable } from './DataTable';
 import { GuideCta } from './GuideCta';
@@ -36,6 +37,15 @@ export function GuideBody({ body, stats }: GuideBodyProps) {
               {formatMetaToken(block.name, stats)}
             </p>
           );
+        }
+
+        if (block.kind === 'summary') {
+          const text = buildSummary(block.name, stats);
+          return text ? (
+            <div key={idx} className="prose-guide text-text" data-testid={`summary-${block.name}`}>
+              <p>{text}</p>
+            </div>
+          ) : null;
         }
 
         if (block.kind === 'table') {

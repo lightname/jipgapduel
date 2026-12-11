@@ -46,11 +46,13 @@ describe('normalize and filter (C-19)', () => {
       afterDirect: 395,
       afterNonIndividual: 390,
       afterLeasehold: 388,
+      afterInsufficient: 30,
       afterOutlier: 30,
     });
     expect(strict.trades).toHaveLength(30);
 
     const sample = filterTrades(normalized, { sample: true, fetchedCount: raw.length });
+    expect(sample.counts.afterInsufficient).toBe(388);
     expect(sample.counts.afterOutlier).toBe(388);
     expect(sample.trades).toHaveLength(388);
   });
@@ -81,5 +83,25 @@ describe('normalize and filter (C-19)', () => {
     const area301 = makeTrade({ id: 'area-301', dealDate: '2026-07-01', areaM2: 87.01, price: 103583 });
     expect(outlierCheck(makeTrade(), [comp1, area30])).toBe('pass');
     expect(outlierCheck(makeTrade(), [comp1, area301])).toBe('insufficient');
+  });
+
+  it('counts only fromYm window, uses earlier trades as comps, and splits insufficient from outlier', () => {
+    const old1 = makeTrade({ id: 'old-1', dealDate: '2026-05-01', dealYm: '2026-05', price: 100000 });
+    const old2 = makeTrade({ id: 'old-2', dealDate: '2026-06-01', dealYm: '2026-06', price: 100000 });
+    const ok = makeTrade({ id: 'ok', dealDate: '2026-10-01', dealYm: '2026-10', price: 110000 });
+    const outlier = makeTrade({ id: 'out', dealDate: '2026-10-02', dealYm: '2026-10', price: 200000 });
+    const lonely = makeTrade({ id: 'lonely', complexId: 'C2', dealDate: '2026-10-03', dealYm: '2026-10' });
+
+    const r = filterTrades([old1, old2, ok, outlier, lonely], { fromYm: '2026-09' });
+    expect(r.trades.map((t) => t.id)).toEqual(['ok']);
+    expect(r.counts).toEqual({
+      fetched: 3,
+      afterCancel: 3,
+      afterDirect: 3,
+      afterNonIndividual: 3,
+      afterLeasehold: 3,
+      afterInsufficient: 2,
+      afterOutlier: 1,
+    });
   });
 });

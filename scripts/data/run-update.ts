@@ -2,14 +2,15 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { project } from '../../src/features/map/logic/projection';
-import { fetchBoundaries, toSggList, type SggOutput } from './boundary';
+import { applyRegionChanges, fetchBoundaries, toSggList, type SggOutput } from './boundary';
 import { buildPool, type EnrichedTrade } from './build-pool';
 import { collectAll, type RawTradeItem } from './collect';
 import { filterTrades } from './filter';
 import { geocodeComplexes, type ComplexInput, type GeocodedComplex } from './geocode';
-import { BASE_LAWD_CODES, formatSggDisplayName } from './lawd-codes';
+import { BASE_LAWD_CODES, formatSggDisplayName, resolveCurrentCodes } from './lawd-codes';
 import { collectMonths } from './months';
 import { normalizeTrades } from './normalize';
+import { COLLECT } from './rules';
 import { buildStats } from './stats';
 import { verifyAndWrite } from './verify-pool';
 
@@ -114,7 +115,8 @@ export async function runUpdate(opts: { sample: boolean }): Promise<void> {
     console.error(`[boundary] FAIL ${bnd.error.code}: ${bnd.error.message}`);
     process.exit(1);
   }
-  sggList = toSggList(bnd.data);
+  const boundaries = applyRegionChanges(bnd.data);
+  sggList = toSggList(boundaries);
   const codeSet = new Set([...BASE_LAWD_CODES.map((c) => c.code), ...bnd.data.map((b) => b.code)]);
   const months = collectMonths(now);
   const collected = await collectAll([...codeSet].sort(), months);
@@ -123,11 +125,18 @@ export async function runUpdate(opts: { sample: boolean }): Promise<void> {
     process.exit(1);
   }
   const norm = normalizeTrades(collected.data);
-  const filtered = filterTrades(norm, { fetchedCount: collected.data.length });
-  console.log(`[filter] OK ${filtered.trades.length}건`);
+  const fromRaw = months[Math.min(COLLECT.useMonths, months.length) - 1].ym;
+  const fromYm = `${fromRaw.slice(0, 4)}-${fromRaw.slice(4)}`;
+  const filtered = filterTrades(norm, { fetchedCount: collected.data.length, fromYm });
+  console.log(`[filter] OK ${filtered.trades.length}건 (from ${fromYm})`);
+  const currentCode = resolveCurrentCodes(norm);
+  const coded = filtered.trades
+    .filter((t) => currentCode.get(t.complexId))
+    .map((t) => ({ ...t, lawdCode: currentCode.get(t.complexId)! }));
+  console.log(`[region] OK ${coded.length}건 (현행 코드 미확정 제외 ${filtered.trades.length - coded.length}건)`);
 
   const complexMap = new Map<string, ComplexInput>();
-  for (const t of filtered.trades) {
+  for (const t of coded) {
     if (!complexMap.has(t.complexId)) {
       complexMap.set(t.complexId, {
         complexId: t.complexId,
@@ -139,13 +148,13 @@ export async function runUpdate(opts: { sample: boolean }): Promise<void> {
       });
     }
   }
-  const geo = await geocodeComplexes([...complexMap.values()], bnd.data);
+  const geo = await geocodeComplexes([...complexMap.values()], boundaries);
   if (!geo.ok) {
     console.error(`[geocode] FAIL ${geo.error.code}: ${geo.error.message}`);
     process.exit(1);
   }
   geoMap = geo.data;
-  const enriched: EnrichedTrade[] = filtered.trades
+  const enriched: EnrichedTrade[] = coded
     .filter((t) => geoMap.has(t.complexId))
     .map((t) => {
       const g = geoMap.get(t.complexId)!;

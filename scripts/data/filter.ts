@@ -9,6 +9,7 @@ export type FilterCounts = {
   afterDirect: number;
   afterNonIndividual: number;
   afterLeasehold: number;
+  afterInsufficient: number;
   afterOutlier: number;
 };
 
@@ -53,9 +54,11 @@ export function outlierCheck(t: NormalizedTrade, sameComplex: NormalizedTrade[])
 
 export function filterTrades(
   trades: NormalizedTrade[],
-  opts: { sample?: boolean; fetchedCount?: number } = {},
+  opts: { sample?: boolean; fetchedCount?: number; fromYm?: string } = {},
 ): { trades: NormalizedTrade[]; counts: FilterCounts } {
-  const fetched = opts.fetchedCount ?? trades.length;
+  // fromYm 이전 거래는 이상치 비교용으로만 쓰고 집계·출력 대상에서는 뺀다
+  const inWindow = (t: NormalizedTrade) => !opts.fromYm || t.dealYm >= opts.fromYm;
+  const fetched = opts.fromYm ? trades.filter(inWindow).length : (opts.fetchedCount ?? trades.length);
   const step1 = trades.filter((t) => !t.cancelled);
   const step2 = step1.filter((t) => t.dealingGbn.trim() !== '직거래');
   const step3 = step2.filter(
@@ -70,22 +73,26 @@ export function filterTrades(
     else byComplex.set(t.complexId, [t]);
   }
 
+  const withComps: NormalizedTrade[] = [];
   const passed: NormalizedTrade[] = [];
   for (const t of step4) {
+    if (!inWindow(t)) continue;
     const res = outlierCheck(t, byComplex.get(t.complexId) ?? []);
-    if (res === 'pass' || (opts.sample && res === 'insufficient')) {
-      passed.push(t);
-    }
+    if (res === 'insufficient' && !opts.sample) continue;
+    withComps.push(t);
+    if (res !== 'outlier') passed.push(t);
   }
 
+  const count = (list: NormalizedTrade[]) => list.filter(inWindow).length;
   return {
     trades: passed,
     counts: {
       fetched,
-      afterCancel: step1.length,
-      afterDirect: step2.length,
-      afterNonIndividual: step3.length,
-      afterLeasehold: step4.length,
+      afterCancel: count(step1),
+      afterDirect: count(step2),
+      afterNonIndividual: count(step3),
+      afterLeasehold: count(step4),
+      afterInsufficient: withComps.length,
       afterOutlier: passed.length,
     },
   };

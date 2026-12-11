@@ -15,10 +15,14 @@ export function buildMetadata(o: {
     metadataBase: new URL(site.SITE_URL),
     title: o.title,
     description: o.description,
-    alternates: {
-      canonical: url,
-      ...(index ? { languages: { ko: url, 'x-default': url } } : {}),
-    },
+    // 404는 주소가 고정되지 않으므로 canonical을 두지 않는다
+    alternates:
+      o.page.kind === 'notFound'
+        ? undefined
+        : {
+            canonical: url,
+            ...(index ? { languages: { ko: url, 'x-default': url } } : {}),
+          },
     robots: { index, follow: true },
     openGraph: {
       type: 'website',
